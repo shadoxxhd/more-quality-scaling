@@ -219,8 +219,6 @@ local function formatSIB(value, unit, sig, removeTrailingZeros, floor, space)
     end
 end
 
-local function getEntities(category)
-
 function brakingChanges(entity, qvalue)
     local bf = entity.braking_force or entity.braking_power
     if type(bf) == "string" then
