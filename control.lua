@@ -495,14 +495,17 @@ local function undoCategory(cat, redo)
 end
 
 local function on_command(event)
-  if event.command == "mqs-reset" then
-    undoCategory(event.parameters)
-  elseif event.command == "mqs-apply" then
-    undoCategory(event.parameters, true)
+  if event.name == "mqs-reset" then
+    undoCategory(event.parameter)
+  elseif event.name == "mqs-apply" then
+    undoCategory(event.parameter, true)
   end
 end
 
-script.on_event(defines.events.on_console_command, on_command)
+commands.add_command("mqs-reset", "Replaces custom quality entities with their vanilla versions. Usage: /mqs-reset <category>",on_command)
+commands.add_command("mqs-apply", "Applies the quality scaling replacement on entities that were placed before MQS was installed. Usage: /mqs-apply <category>",on_command)
+
+--script.on_event(defines.events.on_console_command, on_command)
 
 -- todo: implement logic to optionally replace all existing quality buildings that are not affected yet
 
