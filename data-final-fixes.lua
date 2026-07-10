@@ -891,6 +891,21 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.hidden_in_factoriopedia = true
                 item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
+
+                local recyc = {
+                    type = "recipe",
+                    name = "item.name".."-recycling",
+                    localised_name = {"recipe-name.recycling",{"entity-name."..name}},
+                    hidden=true,
+                    hidden_in_factoriopedia = true,
+                    ingredients = {{type="item",name=item.name,amount=1}},
+                    results = {{type="item",name=iname,amount=1}},
+                    maximum_productivity = 0,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    categories = {"recycling"}
+                }
+                table.insert(new, recyc)
             end
         end
     end
@@ -938,6 +953,21 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.hidden_in_factoriopedia = true
                 item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
+
+                local recyc = {
+                    type = "recipe",
+                    name = "item.name".."-recycling",
+                    localised_name = {"recipe-name.recycling",{"entity-name."..name}},
+                    hidden=true,
+                    hidden_in_factoriopedia = true,
+                    ingredients = {{type="item",name=item.name,amount=1}},
+                    results = {{type="item",name=iname,amount=1}},
+                    maximum_productivity = 0,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    categories = {"recycling"}
+                }
+                table.insert(new, recyc)
             end
         end
     end
