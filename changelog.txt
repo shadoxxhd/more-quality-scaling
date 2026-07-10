@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.7.1
+Date: 2026-07-10
+  Features:
+    - Quality robots can now be smelted into their quality-appropriate item variants (activates speed/capacity scaling if enabled)
+    - Quality robot variants can be recycled back into the original item (100% return chance, no quality changes)
+  Changes:
+    - Quality robot variants now have the "any-quality" icon in their name if "quality in name" is disabled, to prevent confusion with original items
+---------------------------------------------------------------------------------------------------
 Version: 1.7.0
 Date: 2026-06-30
   Features:
