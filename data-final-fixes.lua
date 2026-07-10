@@ -894,7 +894,8 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             entity.name = qname.."-"..name
             entity.subgroup = "mqs-qualitised-entities-sub"
             --entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"entity-name."..name}
-            entity.localised_name = {"", "[quality="..qname.."]", {"entity-name."..name}}
+            entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"", "[virtual-signal=signal-any-quality]",{"entity-name."..name}}
+            --entity.localised_name = {"", "[quality="..qname.."]", {"entity-name."..name}}
             entity.localised_description = {"entity-description."..name}
             entity.hidden_in_factoriopedia = true
             entity.hidden = settings.startup["mqs-entities-hidden"].value
@@ -978,7 +979,8 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             entity.name = qname.."-"..name
             entity.subgroup = "mqs-qualitised-entities-sub"
             --entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"entity-name."..name}
-            entity.localised_name = {"", "[quality="..qname.."]", {"entity-name."..name}}
+            entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"", "[virtual-signal=signal-any-quality]",{"entity-name."..name}}
+            --entity.localised_name = {"", "[quality="..qname.."]", {"entity-name."..name}}
             entity.localised_description = {"entity-description."..name}
             entity.hidden_in_factoriopedia = true
             entity.hidden = settings.startup["mqs-entities-hidden"].value
