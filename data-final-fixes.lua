@@ -956,6 +956,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 local recyc = {
                     type="recipe",
                     name=item.name.."-recycling",
+                    localised_name = {"recipe-name.recycling",{"entity-name."..name}},
                     hidden=true,
                     hidden_in_factoriopedia = true,
                     ingredients = {{type="item",name=item.name,amount=1}},
@@ -1038,6 +1039,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 local recyc = {
                     type="recipe",
                     name=item.name.."-recycling",
+                    localised_name = {"recipe-name.recycling",{"entity-name."..name}},
                     hidden=true,
                     hidden_in_factoriopedia = true,
                     ingredients = {{type="item",name=item.name,amount=1}},
