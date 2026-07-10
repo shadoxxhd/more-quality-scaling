@@ -941,7 +941,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                     hidden_in_factoriopedia = true,
                     categories = {"smelting"}, -- todo: copy from eg. ore smelting?
                     ingredients = {{type="item", name=iname, amount=1,quality_min=qname,quality_max=qname}},
-                    results = {{type="item", name=item.name, amount=1,quality_min=qname,quality_max=qname}},
+                    results = {{type="item", name=item.name, amount=1}},
                     maximum_productivity = 0,
                     hide_from_stats = true,
                     hide_from_player_crafting = true,
@@ -1010,7 +1010,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                     hidden_in_factoriopedia = true,
                     categories = {"smelting"}, -- todo: copy from eg. ore smelting?
                     ingredients = {{type="item", name=iname, amount=1,quality_min=qname,quality_max=qname}},
-                    results = {{type="item", name=item.name, amount=1,quality_min=qname,quality_max=qname}},
+                    results = {{type="item", name=item.name, amount=1}},
                     maximum_productivity = 0,
                     hide_from_stats = true,
                     hide_from_player_crafting = true,
