@@ -97,14 +97,14 @@ local function makePlacable(entity, qname, basename)
     --log("MQS: "..entity.name..": "..serpent.line(entity.placeable_by))
 end
 
-local function defaultChanges(entity, qname)
+local function defaultChanges(entity, qname, hide)
     local name = entity.name
     entity.name = qname .. "-" .. name
     entity.subgroup = "mqs-qualitised-entities-sub"
     entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"entity-name."..name}
     entity.localised_description = {"entity-description."..name}
     entity.hidden_in_factoriopedia = true
-    entity.hidden = settings.startup["mqs-entities-hidden"].value
+    entity.hidden = hide or (settings.startup["mqs-entities-hidden"].value + 0) > 2
     makePlacable(entity, qname, name)
     if(not modData[name]) then modData[name] = {} end
     table.insert(modData[name],entity.name)
@@ -489,7 +489,7 @@ if settings.startup["mqs-mining-drill-changes"].value ~= "none" then
         --end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
-            defaultChanges(entity, qname)
+            defaultChanges(entity, qname, settings.startup["mqs-entities-hidden"].value+0>0)
 
             addFlag(entity,"not-in-made-in")
 
@@ -670,7 +670,7 @@ if settings.startup["mqs-electric-turret-changes"].value ~= "none" then
         end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
-            defaultChanges(entity, qname)
+            defaultChanges(entity, qname, settings.startup["mqs-entities-hidden"].value+0>1)
 
             --addFlag(entity, "not-in-bonus-gui")
 
@@ -707,7 +707,7 @@ if settings.startup["mqs-ammo-turret-changes"].value ~= "none" then
         end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
-            defaultChanges(entity, qname)
+            defaultChanges(entity, qname, settings.startup["mqs-entities-hidden"].value+0>1)
 
             --addFlag(entity, "not-in-bonus-gui")
 
@@ -735,7 +735,7 @@ if settings.startup["mqs-fluid-turret-changes"].value ~= "none" then
         end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
-            defaultChanges(entity, qname)
+            defaultChanges(entity, qname, settings.startup["mqs-entities-hidden"].value+0>1)
 
             --addFlag(entity, "not-in-bonus-gui")
 
@@ -856,7 +856,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"entity-name."..name}
             entity.localised_description = {"entity-description."..name}
             entity.hidden_in_factoriopedia = true
-            entity.hidden = settings.startup["mqs-entities-hidden"].value
+            entity.hidden = settings.startup["mqs-entities-hidden"].value+0 > 1
             -- skip makePlacable
             if(not modData[name]) then modData[name] = {} end
             table.insert(modData[name],entity.name)
@@ -903,7 +903,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             entity.localised_name = qualityInName and {"", "[quality="..qname.."]", {"entity-name."..name}} or {"entity-name."..name}
             entity.localised_description = {"entity-description."..name}
             entity.hidden_in_factoriopedia = true
-            entity.hidden = settings.startup["mqs-entities-hidden"].value
+            entity.hidden = settings.startup["mqs-entities-hidden"].value+0 > 1
             -- skip makePlacable
             if(not modData[name]) then modData[name] = {} end
             table.insert(modData[name],entity.name)

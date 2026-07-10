@@ -200,10 +200,11 @@ data:extend({
 		order = "y"
 	},
 	{
-		type = "bool-setting",
+		type = "string-setting",
 		name = "mqs-entities-hidden",
 		setting_type = "startup",
-		default_value = false,
+		default_value = "0",
+		allowed_values = {"0","1","2","3"},
 		order = "za"
 	},
 	{
