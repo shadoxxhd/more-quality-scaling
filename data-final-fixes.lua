@@ -6,13 +6,20 @@
 }]]
 local reference = require("entity-reference")[mods["space-age"] and "spage" or "vanilla"]
 
+--------
+--- SECTION init
+--- 
+
+local maxLevel = 0
 local qualities = {}
 for name, qual in pairs(data.raw.quality) do
     if name ~= "quality-unknown" and name ~= "normal" then
         qualities[name] = qual.default_multiplier or (1 + qual.level * 0.3) -- respect changes to level progression
+        if qual.level > maxLevel then maxLevel = qual.level end
         -- TODO: implement mod data system to let quality mods change specific scaling
     end
 end
+local qualLen = math.floor(math.log(maxLevel,10)) + 1
 
 local speed_magnitude = settings.startup["mqs-speed-magnitude"].value + 0
 --local efficiency = settings.startup["mqs-efficiency"].value
@@ -31,8 +38,17 @@ local cloneBlacklist = (data.raw["mod-data"]["clone-blacklist"] or {data={}}).da
 local itemLookup = {}
 local tooltips = {}
 
+-- parse blacklist setting
+for str in settings.startup["mqs-blacklist"].value:gmatch("([^,]+)") do
+    cloneBlacklist[str] = true
+end
+
+--------
+--- SECTION functions
+--- 
+
 -- if no placeable_by entry exists and the item has a different name, special handling might be necessary
-function makePlacable(entity, qname, basename)
+local function makePlacable(entity, qname, basename)
     if entity.placeable_by then
         if entity.placeable_by.item then
             entity.placeable_by.quality = qname
@@ -81,8 +97,7 @@ function makePlacable(entity, qname, basename)
     --log("MQS: "..entity.name..": "..serpent.line(entity.placeable_by))
 end
 
-
-function defaultChanges(entity, qname)
+local function defaultChanges(entity, qname)
     local name = entity.name
     entity.name = qname .. "-" .. name
     entity.subgroup = "mqs-qualitised-entities-sub"
@@ -93,9 +108,10 @@ function defaultChanges(entity, qname)
     makePlacable(entity, qname, name)
     if(not modData[name]) then modData[name] = {} end
     table.insert(modData[name],entity.name)
+    entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
 end
 
-function addFlag(entity, flag)
+local function addFlag(entity, flag)
     if not entity.flags then
         entity.flags = {flag}
     else
@@ -104,7 +120,7 @@ function addFlag(entity, flag)
 end
 
 -- AI code
-function multiplyEnergy(energy, qvalue)
+local function multiplyEnergy(energy, qvalue)
     if type(energy) == "string" then
         return (util.parse_energy(energy) * qvalue).."J"
     elseif type(energy) == "number" then
@@ -140,7 +156,7 @@ end
 
 
 
-function addTooltip(original, derived, propName, normalValue, qual, qualValue)
+local function addTooltip(original, derived, propName, normalValue, qual, qualValue)
     if not tooltips[original.name] then
         tooltips[original.name] = {}
     end
@@ -162,12 +178,12 @@ function addTooltip(original, derived, propName, normalValue, qual, qualValue)
     derived.custom_tooltip_fields = original.custom_tooltip_fields
 end
 
-function addTooltipB(original, derived, propName, qual, valueFunc)
+local function addTooltipB(original, derived, propName, qual, valueFunc)
     addTooltip(original, derived, propName, valueFunc(original), qual, valueFunc(derived))
 end
 
-function formatSI(value, unit, fstr) -- currently no longer used
-    local prefixes = {"","k","M","G","T","P","E"}
+local function formatSI(value, unit, fstr) -- currently no longer used
+    local prefixes = {"","k","M","G","T","P","E", "Z", "Y", "R", "Q"}
     local index = 1
     if fstr == nil then fstr = "%.2f" end
     while value >= 1000 and index < #prefixes do
@@ -178,8 +194,8 @@ function formatSI(value, unit, fstr) -- currently no longer used
 end
 
 -- only shows the given number of significant figures (e.g. 9.5k for 9500, or 12k for 11.7k, when sig=2)
-function formatSIB(value, unit, sig, removeTrailingZeros, floor, space)
-    local prefixes = {"","k","M","G","T","P","E"}
+local function formatSIB(value, unit, sig, removeTrailingZeros, floor, space)
+    local prefixes = {"","k","M","G","T","P","E", "Z", "Y", "R", "Q"}
     local index = 1
     while value >= 1000 and index < #prefixes do
         value = value / 1000
@@ -203,6 +219,7 @@ function formatSIB(value, unit, sig, removeTrailingZeros, floor, space)
     end
 end
 
+local function getEntities(category)
 
 function brakingChanges(entity, qvalue)
     local bf = entity.braking_force or entity.braking_power
@@ -213,7 +230,7 @@ function brakingChanges(entity, qvalue)
     entity.braking_power = nil
 end
 
-function getEntities(category)
+local function getEntities(category)
     -- WIP: implement blacklist
     local ret = {}
     if(changeAll) then
@@ -232,6 +249,9 @@ function getEntities(category)
     return ret
 end
 
+--------
+--- SECTION content
+--- 
 
 -- wagon changes
 --  compat: max speed of all wagons matches max quality locomotive
@@ -256,10 +276,6 @@ data:extend{
     }
 }
 
--- parse blacklist setting
-for str in settings.startup["mqs-blacklist"].value:gmatch("([^,]+)") do
-    cloneBlacklist[str] = true
-end
 
 if wagonChanges == "full" then
     local new = {}
@@ -658,6 +674,8 @@ if settings.startup["mqs-electric-turret-changes"].value ~= "none" then
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
+            addFlag(entity, "not-in-bonus-gui")
+
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
                 if entity.energy_source.type == "electric" then
@@ -692,6 +710,8 @@ if settings.startup["mqs-ammo-turret-changes"].value ~= "none" then
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
+            addFlag(entity, "not-in-bonus-gui")
+
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
                 addTooltipB(original, entity, "description.shooting-speed", qname, function(e) return {"",string.format("%.2f",(60/e.attack_parameters.cooldown)),{"per-second-suffix"}} end)
@@ -717,6 +737,8 @@ if settings.startup["mqs-fluid-turret-changes"].value ~= "none" then
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
+
+            addFlag(entity, "not-in-bonus-gui")
 
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
@@ -837,6 +859,9 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             -- skip makePlacable
             if(not modData[name]) then modData[name] = {} end
             table.insert(modData[name],entity.name)
+            entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
+
+            addFlag(entity, "not-in-bonus-gui")
 
             -- drop specific item
             local iname = nil
@@ -862,6 +887,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.name = qname.."-"..name
                 item.place_result = entity.name
                 item.subgroup = "mqs-qualitised-entities-sub"
+                item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
             end
         end
@@ -879,6 +905,9 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             -- skip makePlacable
             if(not modData[name]) then modData[name] = {} end
             table.insert(modData[name],entity.name)
+            entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
+
+            addFlag(entity, "not-in-bonus-gui")
 
             -- drop specific item
             local iname = nil
@@ -904,6 +933,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.name = qname.."-"..name
                 item.place_result = entity.name
                 item.subgroup = "mqs-qualitised-entities-sub"
+                item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
             end
         end

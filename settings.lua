@@ -35,15 +35,15 @@ data:extend({
 		type = "string-setting",
 		name = "mqs-fuel-consumption",
 		setting_type = "startup",
-		default_value = "constant",
-		allowed_values = {"inverse", "constant", "speed", "linear", "qspeed"},
+		default_value = "linear",
+		allowed_values = {"inverse", "constant", "speed", "qspeed", "linear"},
 		order = "c"
 	},
 	{
 		type = "string-setting",
 		name = "mqs-speed-magnitude",
 		setting_type = "startup",
-		default_value = "0.25",
+		default_value = "0.15",
 		allowed_values = {"0", "0.05", "0.1", "0.15", "0.25", "0.4", "0.7", "1.0"},
 		order = "d"
 	},
