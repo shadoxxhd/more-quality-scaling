@@ -953,6 +953,19 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                     can_set_quality = true
                 }
                 table.insert(new, recipe)
+                local recyc = {
+                    type="recipe",
+                    name=item.name.."-recycling",
+                    hidden=true,
+                    hidden_in_factoriopedia = true,
+                    ingredients = {{type="item",name=item.name,amount=1}},
+                    results = {{type="item",name=iname,amount=1,quality_min=qname,quality_max=qname}},
+                    maximum_productivity = 0,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    categories = {"recycling"}
+                }
+                table.insert(new,recyc)
             end
         end
     end
@@ -1022,6 +1035,19 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                     can_set_quality = true
                 }
                 table.insert(new,recipe)
+                local recyc = {
+                    type="recipe",
+                    name=item.name.."-recycling",
+                    hidden=true,
+                    hidden_in_factoriopedia = true,
+                    ingredients = {{type="item",name=item.name,amount=1}},
+                    results = {{type="item",name=iname,amount=1,quality_min=qname,quality_max=qname}},
+                    maximum_productivity = 0,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    categories = {"recycling"}
+                }
+                table.insert(new,recyc)
             end
         end
     end
