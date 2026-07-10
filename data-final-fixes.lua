@@ -21,6 +21,17 @@ for name, qual in pairs(data.raw.quality) do
 end
 local qualLen = math.floor(math.log(maxLevel,10)) + 1
 
+---- quality order
+--local qualData = {}
+--for i,j in pairs(qualities) do
+--    table.insert(qualData,{i,j})
+--end
+--table.sort(qualData,function(a,b) return a[2]<b[2] end)
+--local qualNums = {}
+--for i,j in pairs(qualData) do
+--    qualNums[j[1]] = i
+--end
+
 local speed_magnitude = settings.startup["mqs-speed-magnitude"].value + 0
 --local efficiency = settings.startup["mqs-efficiency"].value
 local fuelUse = settings.startup["mqs-fuel-consumption"].value
@@ -921,6 +932,27 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.hidden_in_factoriopedia = true
                 item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
+
+                local recipe = {
+                    type="recipe",
+                    name=item.name,
+                    order=item.order,
+                    --hidden=true,
+                    hidden_in_factoriopedia = true,
+                    categories = {"smelting"}, -- todo: copy from eg. ore smelting?
+                    ingredients = {{type="item", name=iname, amount=1,quality_min=qname,quality_max=qname}},
+                    results = {{type="item", name=item.name, amount=1,quality_min=qname,quality_max=qname}},
+                    maximum_productivity = 0,
+                    hide_from_stats = true,
+                    hide_from_player_crafting = true,
+                    hide_from_bonus_gui = true,
+                    allow_as_intermediate = false,
+                    requires_ingredients_to_unlock_results = true,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    can_set_quality = true
+                }
+                table.insert(new, recipe)
             end
         end
     end
@@ -969,6 +1001,27 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
                 item.hidden_in_factoriopedia = true
                 item.order = (item.order or iname):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
                 table.insert(new, item)
+
+                local recipe = {
+                    type="recipe",
+                    name=item.name,
+                    order=item.order,
+                    --hidden=true,
+                    hidden_in_factoriopedia = true,
+                    categories = {"smelting"}, -- todo: copy from eg. ore smelting?
+                    ingredients = {{type="item", name=iname, amount=1,quality_min=qname,quality_max=qname}},
+                    results = {{type="item", name=item.name, amount=1,quality_min=qname,quality_max=qname}},
+                    maximum_productivity = 0,
+                    hide_from_stats = true,
+                    hide_from_player_crafting = true,
+                    hide_from_bonus_gui = true,
+                    allow_as_intermediate = false,
+                    requires_ingredients_to_unlock_results = true,
+                    allow_productivity = false,
+                    allow_quality = false,
+                    can_set_quality = true
+                }
+                table.insert(new,recipe)
             end
         end
     end
