@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.6.5
+Date: 2026-07-10
+  Features:
+    - Backported robot recycling
+    - Allow hiding only mining drills or mining drills, turrets and robots to prevent popup spam with minimal effect on upgrade planner usage.
+---------------------------------------------------------------------------------------------------
 Version: 1.6.4
 Date: 2026-07-10
   Changes:
@@ -6,7 +12,7 @@ Date: 2026-07-10
     - Backported locale changes/fixes from 1.7.0
     - Backported prototype ordering
   Info:
-    - Hiding mining drills from ore tooltips or robots etc. from bonus tooltips isn't possible in 2.0
+    - Hiding mining drill variants from ore tooltips or robots etc. from bonus tooltips isn't possible in 2.0 without hiding them from all UIs (incl. upgrade planner etc.)
 ---------------------------------------------------------------------------------------------------
 Version: 1.6.3
 Date: 2026-06-29
