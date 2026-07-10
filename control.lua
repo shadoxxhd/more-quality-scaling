@@ -3,7 +3,8 @@ local qname = nil
 
 local qualities = nil
 
-local clones = prototypes.mod_data["entity-clones"].data
+local mqsForward = prototypes["mod_data"]["mqs-forward"].data
+local mqsReverse = prototypes["mod_data"]["mqs-reverse"].data
 
 -- 1s delay seems to work well
 local delayedPlacement = {
@@ -374,6 +375,135 @@ on_built = function(data, now)
     end
 end
 
+local categories = {
+  trains = {"locomotive"},
+  wagon = {"cargo-wagon", "fluid-wagon", "artillery-cargo_wagon"},
+  tank = {"storage-tank"},
+  silo = {"rocket-silo"},
+  roboport = {"roboport"},
+  drill = {"mining-drill"},
+  agritower = {"agricultural-tower"},
+  heat = {"heat-pipe", "reactor", "boiler"},
+  cargopad = {"cargo-landing-pad"},
+  hub = {"space-platform-hub"},
+  turret = {"ammo-turret", "fluid-turret", "electric-turret"},
+  robot = {"construction-robot", "logistic-robot"}, -- also items!
+  underground = {"underground-belt", "pipe-to-ground"},
+  belt = {"transport-belt", "splitter", "lane-splitter", "loader", "loader-1x1"},
+  all = {"locomotive","cargo-wagon","fluid-wagon","artillery-cargo_wagon","storage-tank","rocket-silo","roboport",
+  "mining-drill","agricultural-tower","heat-pipe", "reactor", "boiler","cargo-landing-pad","space-platform-hub",
+  "ammo-turret", "fluid-turret", "electric-turret","construction-robot", "logistic-robot","underground-belt",
+  "pipe-to-ground","transport-belt", "splitter", "lane-splitter", "loader", "loader-1x1"},
+  ["2.1-minimal"] = {"storage-tank"},
+  ["2.1-full"] = {"locomotive","cargo-wagon","fluid-wagon","artillery-wagon","storage-tank","rocket-silo"}
+}
+
+local function store(e, props)
+  local s = {}
+  for _,j in pairs(props) do
+    s[j] = e[j]
+  end
+  return s
+end
+
+local function restore(e, data)
+  for i,j in pairs(data) do
+    e[i] = j
+  end
+end
+
+local function undoCategory(cat, redo)
+  local todo = {}
+  if not categories[cat] then
+    game.print("available categories:")
+    for i,j in pairs(categories) do game.print(i) end
+    return false
+  end
+  for _,j in pairs(categories[cat]) do
+    todo[j] = true
+  end
+  local loc = todo["locomotive"]
+  local wag = todo["cargo-wagon"] or todo["fluid-wagon"] or todo["artillery-wagon"]
+  if loc or wag then
+    -- stop all trains with quality rolling stock in them
+    -- replace relevant rolling stock
+    -- re-start trains (same schedule, same speed, grid/cargo/etc.)
+    -- TODO
+  end
+  -- easy to replace
+  local specials = {
+    -- rolling stock needs special handling; no fast replace
+    ["locomotive"] = "block",
+    ["cargo-wagon"] = "block",
+    ["fluid-wagon"] = "block",
+    ["artillery-cargo_wagon"] = "block",
+    ["storage-tank"] = false,
+    ["rocket-silo"] = {"rocket_parts", "energy"},
+    ["roboport"] = {"energy"},
+    ["mining-drill"] = {"energy"},
+    ["agricultural-tower"] = false,
+    ["heat-pipe"] = false,
+    ["reactor"] = false,
+    ["boiler"] = false,
+    ["cargo-landing-pad"] = function(entity, restore)
+      if not restore then
+        return entity.get_inventory(defines.inventory.cargo_landing_pad_trash).get_contents()
+      end
+      for i,j in pairs(restore) do
+        local r = entity.get_inventory(defines.inventory.cargo_landing_pad_trash).insert(j)
+        if r<j.count then
+          entity.get_main_inventory().insert({name=j.name,quality=j.quality,count=j.count-r})
+        end
+      end
+    end, -- everything else seems to be covered by fast replace
+    ["space-platform-hub"] = "block", -- no fast replace - deletes stored items etc., might mess with other mods?
+    ["ammo-turret"] = {"damage_dealt","kills"},
+    ["fluid-turret"] = {"damage_dealt","kills"},
+    ["electric-turret"] = {"damage_dealt","kills", "energy"},
+    ["construction-robot"] = "block", -- carried items, orders; no fast replace
+    ["logistic-robot"] = "block",
+    ["underground-belt"] = false,
+    ["pipe-to-ground"] = false,
+    ["transport-belt"] = false,
+    ["splitter"] = false,
+    ["lane-splitter"] = false,
+    ["loader"] = false,
+    ["loader-1x1"] = false
+  }
+  for i,j in pairs(todo) do
+    if specials[j] == "block" then
+      game.print("skipping "..j.. "(not yet implemented)")
+    elseif not specials[j] then
+      game.print("error 1")
+    else
+      -- find all
+      local spec = specials[j]
+      for _,s in pairs(game.surfaces) do for _, e in s.find_entities_filtered({type=i,quality={quality="normal",comparator=">"}}) do
+      -- replace with respect to declared specials
+        if redo and mqsForward[e.name] or mqsReverse[e.name] then
+          local info = {name=redo and mqsForward[name] or mqsReverse[e.name], position=e.position, quality=e.quality, force=e.force, fast_replace=true, orientation=e.orientation, color=e.color, direction=e.direction, mirror=e.mirror, raise_built=false, spill=false, type=e.loader_type or e.belt_to_ground_type, filters=e.filters}
+          local sto = type(spec) == "function" and spec(e) or store(e, spec)
+          local res = s.create_entity(info)
+          if res then
+            local _ = type(spec) == "function" and spec(e, sto) or restore(e, data)
+            if e.valid then e.destroy() end
+          end
+        end
+      end end
+    end
+  end
+end
+
+local function on_command(event)
+  if event.command == "mqs-reset" then
+    undoCategory(event.parameters)
+  elseif event.command == "mqs-apply" then
+    undoCategory(event.parameters, true)
+  end
+end
+
+script.on_event(defines.events.on_console_command, on_command)
+
 -- todo: implement logic to optionally replace all existing quality buildings that are not affected yet
 
 script.on_event(defines.events.on_built_entity, on_built)
@@ -400,7 +530,7 @@ script.on_init(function()
       end
     end
     if script.active_mods["ElectricTrains"] then
-      for _, name in pairs(clones["deg-electric-locomotive"]) do
+      for _, name in pairs(mqsForward["deg-electric-locomotive"]) do
         remote.call("electrictrains","register",name, "deg-electric-locomotive-fuel-dummy")
       end
     end
@@ -420,7 +550,7 @@ script.on_configuration_changed(function()
     storage.name_lookup = {}
     name_lookup = storage.name_lookup
     if script.active_mods["ElectricTrains"] then
-      for _, name in pairs(clones["deg-electric-locomotive"]) do
+      for _, name in pairs(mqsForward["deg-electric-locomotive"]) do
         remote.call("electrictrains","register",name, "deg-electric-locomotive-fuel-dummy")
       end
     end
@@ -435,3 +565,4 @@ end)
 -- - add function that replaces flagged trains on arrival in station, and notifies the player when all flagged trains have been replaced
 -- - either a) add hotkey to switch between underground item and qualitized blueprint, or b) replace undergrounds in hand with qualitized item, then replace items in inventory with normal ones when clearing hand
 --   - practically, an override for "q" on a placed underground entity to switch between the blueprint and the item might be sufficient. alt+scroll quality changes would still complicate things though...
+

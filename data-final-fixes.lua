@@ -35,6 +35,12 @@ end
 local modData = data.raw["mod-data"]["entity-clones"].data
 local cloneBlacklist = (data.raw["mod-data"]["clone-blacklist"] or {data={}}).data
 
+data:extend({{type="mod-data", name="mqs-forward", data={}}, {type="mod-data", name="mqs-reverse", data={}}})
+
+local mqsForward = data.raw["mod-data"]["mqs-forward"].data
+local mqsReverse = data.raw["mod-data"]["mqs-reverse"].data
+
+
 local itemLookup = {}
 local tooltips = {}
 
@@ -108,6 +114,11 @@ local function defaultChanges(entity, qname, hide)
     makePlacable(entity, qname, name)
     if(not modData[name]) then modData[name] = {} end
     table.insert(modData[name],entity.name)
+    -- private caches
+    if not mqsForward[name] then mqsForward[name] = {} end
+    table.insert(mqsForward[name],entity.name)
+    mqsReverse[entity.name] = name
+
     entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
 end
 
