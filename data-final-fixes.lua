@@ -672,7 +672,7 @@ if settings.startup["mqs-electric-turret-changes"].value ~= "none" then
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
-            addFlag(entity, "not-in-bonus-gui")
+            --addFlag(entity, "not-in-bonus-gui")
 
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
@@ -709,7 +709,7 @@ if settings.startup["mqs-ammo-turret-changes"].value ~= "none" then
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
-            addFlag(entity, "not-in-bonus-gui")
+            --addFlag(entity, "not-in-bonus-gui")
 
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
@@ -737,7 +737,7 @@ if settings.startup["mqs-fluid-turret-changes"].value ~= "none" then
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
-            addFlag(entity, "not-in-bonus-gui")
+            --addFlag(entity, "not-in-bonus-gui")
 
             if val == "speed" or val == "both" then
                 entity.attack_parameters.cooldown = entity.attack_parameters.cooldown / qvalue
@@ -862,7 +862,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             table.insert(modData[name],entity.name)
             entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
 
-            addFlag(entity, "not-in-bonus-gui")
+            --addFlag(entity, "not-in-bonus-gui")
 
             -- drop specific item
             local iname = nil
@@ -909,7 +909,7 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
             table.insert(modData[name],entity.name)
             entity.order = (entity.order or name):sub(1,199-qualLen).."-"..string.format("%0"..qualLen.."i",data.raw.quality[qname].level)
 
-            addFlag(entity, "not-in-bonus-gui")
+            --addFlag(entity, "not-in-bonus-gui")
 
             -- drop specific item
             local iname = nil
