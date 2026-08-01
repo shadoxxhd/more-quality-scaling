@@ -3,6 +3,8 @@ local qname = nil
 
 local qualities = nil
 
+local clones = prototypes.mod_data["entity-clones"].data
+
 -- 1s delay seems to work well
 local delayedPlacement = {
   ["transport-belt"] = 60,
@@ -397,6 +399,11 @@ script.on_init(function()
         qname = qn
       end
     end
+    if script.active_mods["ElectricTrains"] then
+      for _, name in pairs(clones["deg-electric-locomotive"]) do
+        remote.call("electrictrains","register",name, "deg-electric-locomotive-fuel-dummy")
+      end
+    end
 end)
 script.on_load(function()
     name_lookup = storage.name_lookup
@@ -412,7 +419,15 @@ end)
 script.on_configuration_changed(function()
     storage.name_lookup = {}
     name_lookup = storage.name_lookup
+    if script.active_mods["ElectricTrains"] then
+      for _, name in pairs(clones["deg-electric-locomotive"]) do
+        remote.call("electrictrains","register",name, "deg-electric-locomotive-fuel-dummy")
+      end
+    end
 end)
+
+
+
 
 -- TODO
 -- - add command that allows category-based replacement of entities with their correct qualitized version or their base version (for install/uninstall situations)
