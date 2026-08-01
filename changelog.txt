@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.6.6
+Date: 2026-07-10
+  Bugfixes:
+    - Fixed issue with robot recycling
+    - Added active compatibility with ElectricTrains mod (quality trains can now charge at train stations)
+---------------------------------------------------------------------------------------------------
 Version: 1.6.5
 Date: 2026-07-10
   Features:
