@@ -377,7 +377,7 @@ end
 
 local categories = {
   trains = {"locomotive"},
-  wagon = {"cargo-wagon", "fluid-wagon", "artillery-cargo_wagon"},
+  wagon = {"cargo-wagon", "fluid-wagon", "artillery-wagon"},
   tank = {"storage-tank"},
   silo = {"rocket-silo"},
   roboport = {"roboport"},
@@ -390,7 +390,7 @@ local categories = {
   robot = {"construction-robot", "logistic-robot"}, -- also items!
   underground = {"underground-belt", "pipe-to-ground"},
   belt = {"transport-belt", "splitter", "lane-splitter", "loader", "loader-1x1"},
-  all = {"locomotive","cargo-wagon","fluid-wagon","artillery-cargo_wagon","storage-tank","rocket-silo","roboport",
+  all = {"locomotive","cargo-wagon","fluid-wagon","artillery-wagon","storage-tank","rocket-silo","roboport",
   "mining-drill","agricultural-tower","heat-pipe", "reactor", "boiler","cargo-landing-pad","space-platform-hub",
   "ammo-turret", "fluid-turret", "electric-turret","construction-robot", "logistic-robot","underground-belt",
   "pipe-to-ground","transport-belt", "splitter", "lane-splitter", "loader", "loader-1x1"},
@@ -407,7 +407,7 @@ local function store(e, props)
 end
 
 local function restore(e, data)
-  for i,j in pairs(data) do
+  for i,j in pairs(data or {}) do
     e[i] = j
   end
 end
@@ -436,15 +436,15 @@ local function undoCategory(cat, redo)
     ["locomotive"] = "block",
     ["cargo-wagon"] = "block",
     ["fluid-wagon"] = "block",
-    ["artillery-cargo_wagon"] = "block",
-    ["storage-tank"] = false,
+    ["artillery-wagon"] = "block",
+    ["storage-tank"] = {},
     ["rocket-silo"] = {"rocket_parts", "energy"},
     ["roboport"] = {"energy"},
     ["mining-drill"] = {"energy"},
-    ["agricultural-tower"] = false,
-    ["heat-pipe"] = false,
-    ["reactor"] = false,
-    ["boiler"] = false,
+    ["agricultural-tower"] = {},
+    ["heat-pipe"] = {},
+    ["reactor"] = {},
+    ["boiler"] = {},
     ["cargo-landing-pad"] = function(entity, restore)
       if not restore then
         return entity.get_inventory(defines.inventory.cargo_landing_pad_trash).get_contents()
@@ -462,34 +462,54 @@ local function undoCategory(cat, redo)
     ["electric-turret"] = {"damage_dealt","kills", "energy"},
     ["construction-robot"] = "block", -- carried items, orders; no fast replace
     ["logistic-robot"] = "block",
-    ["underground-belt"] = false,
-    ["pipe-to-ground"] = false,
-    ["transport-belt"] = false,
-    ["splitter"] = false,
-    ["lane-splitter"] = false,
-    ["loader"] = false,
-    ["loader-1x1"] = false
+    ["underground-belt"] = {},
+    ["pipe-to-ground"] = {},
+    ["transport-belt"] = {},
+    ["splitter"] = {},
+    ["lane-splitter"] = {},
+    ["loader"] = {},
+    ["loader-1x1"] = {}
   }
-  for i,j in pairs(todo) do
-    if specials[j] == "block" then
-      game.print("skipping "..j.. "(not yet implemented)")
-    elseif not specials[j] then
+  for i,_ in pairs(todo) do
+    if specials[i] == "block" then
+      game.print("skipping "..i.. " (not yet implemented)")
+    elseif not specials[i] then
       game.print("error 1")
+      game.print(i)
     else
       -- find all
-      local spec = specials[j]
-      for _,s in pairs(game.surfaces) do for _, e in s.find_entities_filtered({type=i,quality={quality="normal",comparator=">"}}) do
+      local spec = specials[i]
+      local count = 0
+      for _,s in pairs(game.surfaces) do for _, e in pairs(s.find_entities_filtered({type=i,quality={quality="normal",comparator=">"}})) do repeat
       -- replace with respect to declared specials
         if redo and mqsForward[e.name] or mqsReverse[e.name] then
-          local info = {name=redo and mqsForward[name] or mqsReverse[e.name], position=e.position, quality=e.quality, force=e.force, fast_replace=true, orientation=e.orientation, color=e.color, direction=e.direction, mirror=e.mirror, raise_built=false, spill=false, type=e.loader_type or e.belt_to_ground_type, filters=e.filters}
+          -- type specific stuff
+          local filters = nil
+          local ltype = nil
+          if e.type == "loader" or e.type == "loader-1x1" then
+            ltype = e.loader_type
+            filters = {}
+            for n=1,e.filter_slot_count do
+              filters[n] = e.get_filter(n)
+            end
+          end
+          ltype = ltype or (e.type == "underground-belt") and e.belt_to_ground_type
+          local nname = redo and e.quality.name.."-"..e.name or mqsReverse[e.name]
+          if not nname or not (mqsReverse[nname] or mqsForward[nname]) then
+            log("no replacement found for "..e.name)
+            break
+          end
+          local info = {name=nname, position=e.position, quality=e.quality, force=e.force, fast_replace=true, orientation=e.orientation, color=e.color, direction=e.direction, mirror=e.mirroring, raise_built=false, spill=false, type=ltype, filters=filters}
           local sto = type(spec) == "function" and spec(e) or store(e, spec)
           local res = s.create_entity(info)
           if res then
+            count = count + 1
             local _ = type(spec) == "function" and spec(e, sto) or restore(e, data)
             if e.valid then e.destroy() end
           end
         end
-      end end
+      until true end end
+      if count>0 then game.print(i..": "..count.." entities replaced") end
     end
   end
 end
