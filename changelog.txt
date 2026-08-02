@@ -1,4 +1,44 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.7.2
+Date: 2026-08-02
+  Features:
+    - Added migration for storage tanks, so loading 2.0 saves doesn't remove quality tanks. This only works for the vanilla storage tank - for mod-added variants, I'm still working on a more comprehensive solution that will also help with setting changes during a playthrough.
+---------------------------------------------------------------------------------------------------
+Version: 1.7.1
+Date: 2026-07-10
+  Features:
+    - Quality robots can now be smelted into their quality-appropriate item variants (activates speed/capacity scaling if enabled)
+    - Quality robot variants can be recycled back into the original item (100% return chance, no quality changes)
+  Changes:
+    - Quality robot variants now have the "any-quality" icon in their name if "quality in name" is disabled, to prevent confusion with original items
+---------------------------------------------------------------------------------------------------
+Version: 1.7.0
+Date: 2026-06-30
+  Features:
+    - Factorio 2.1 compatibility
+  Changes:
+    - Storage tank capacity scaling is available in vanilla now
+    - Locomotive scaling was integrated with vanilla - "tweak" only changes the vanilla quality multipliers, "hybrid" still uses my custom quality system to also affect efficiency and braking power.
+    - Default speed scaling changed from "significant" (7%) to "balanced" (4.5%); the new vanilla default without this mod is 3% per level. Acceleration scaling stays at 30% per level if "tweak" or "hybrid" are active - if there is interest, I could add a setting to reduce it to 20% (the new vanilla default).
+    - Prototypes should now be ordered according to quality level, instead of lexically (if not hidden).
+  Bugfixes:
+    - Mining drill variants no longer show up in ore tooltips
+    - Turret and robot variants no longer show up in bonus tooltips
+    - Tooltip locale improvements
+  Info:
+    - Setting locomotive scaling to "tweak" or "none" will remove quality trains when loading existing 2.0 save files! I'm planning to add a safe migration path between different settings in the future.
+    - The same applies for changing wagon scaling from "full" (2.0 default) to "simple" or "none"
+    - Rocket silo launch speed scaling from vanilla and this mod currently stack
+---------------------------------------------------------------------------------------------------
+Version: 1.6.7
+Date: 2026-08-02
+  Features:
+    - Added WIP command to globally undo or retroactively apply the quality entity replacement for specific entity categories. One important use case for this is preparing a save for the upgrade to Factorio 2.1: if you keep the default(/compatibility) settings, run "/mqs-reset 2.1-minimal" and save the game before upgrading to 2.1. This will ensure your quality storage tanks don't disappear
+    - If you want to disable some features in favor of their new base game implementation, you can also prepare your save with "/mqs-reset 2.1-full" - currently, apart from storage tanks this only works for rocket silos; I'm looking into also supporting trains (if you want to set locomotive scaling to "tweak" or "none" after it was enabled in 2.0, or wagon scaling from the old "full" to "simple" or "none"), but since those have complex internal state and can be in motion, this isn't as trivial and not yet implemented.
+    - You can also reset or globally apply other categories - the only exceptions are bots (those have orders/items I can't easily give them back) and space platform hubs (since those usually can't be replaced/deconstructed, updating those might cause script crashes in other mods). If you find you don't like quality-dependent belt speeds after all, simply run "/mqs-reset belt", save the game and disable the "belt speed scaling" setting before reloading.
+  Changes:
+    - I added the 2.1 changelog entries to the 2.0 build, so the mod portal shows all updates - otherwise, whenever I upload a new version for one Factorio branch, the changelog for the other gets hidden.
+---------------------------------------------------------------------------------------------------
 Version: 1.6.6
 Date: 2026-07-10
   Bugfixes:
