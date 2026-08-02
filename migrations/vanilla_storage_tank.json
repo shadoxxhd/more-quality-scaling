@@ -1,0 +1,13 @@
+{
+  "entity":
+  [
+    ["uncommon-storage-tank","storage-tank"],
+    ["rare-storage-tank","storage-tank"],
+    ["epic-storage-tank","storage-tank"],
+    ["legendary-storage-tank","storage-tank"],
+    ["prismatic-storage-tank","storage-tank"],
+    ["mythic-storage-tank","storage-tank"],
+    ["celestial-storage-tank","storage-tank"],
+    ["singularity-storage-tank","storage-tank"]
+  ]
+}

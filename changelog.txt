@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.7.2
+Date: 2026-08-02
+  Features:
+    - Added migration for storage tanks, so loading 2.0 saves doesn't remove quality tanks. This only works for the vanilla storage tank - for mod-added variants, I'm still working on a more comprehensive solution that will also help with setting changes during a playthrough.
+---------------------------------------------------------------------------------------------------
 Version: 1.7.1
 Date: 2026-07-10
   Features:
