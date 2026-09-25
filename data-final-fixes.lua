@@ -1107,6 +1107,11 @@ if settings.startup["mqs-robot-changes"].value ~= "none" then
     if next(new) then data:extend(new) end
 end
 
+data:extend({
+    {type="custom-input",key_sequence="",name="mqs-qual-up", linked_game_control="cycle-quality-up"},
+    {type="custom-input",key_sequence="",name="mqs-qual-down", linked_game_control="cycle-quality-down"}
+})
+
 -- SECTION items
 -- very early WIP - need new control code to replace items when eqipped on player (weapons, hand items) or grid
 

@@ -2,6 +2,7 @@ local name_lookup = nil
 local qname = nil
 
 local qualities = nil
+local qualityLinks = nil
 
 local lock = false
 
@@ -219,11 +220,23 @@ end
 
 -- END SECTION
 
+local function check_entity(entity_name)
+    if name_lookup[entity_name] ~= nil then return name_lookup[entity_name] end
+    if prototypes.entity[qname.."-"..entity_name] then
+      name_lookup[entity_name] = entity_name
+    else
+      local a, b = string.match(entity_name, "^([^%-]+)%-(.*)$")
+      if a and b and qualities[a] and prototypes.entity[b] then
+        -- quality entity was placed
+        name_lookup[entity_name] = b
+      else
+        name_lookup[entity_name] = false
+      end
+    end
+    return name_lookup[entity_name]
+end
+
 local function on_tick()
-  --if not storage.delay then
-  --  script.on_nth_tick(10, nil)
-  --  return
-  --end
   local delay = storage.delayed or {}
   if storage.paused then return end -- debug
   for dt, arr in pairs(delay) do
@@ -257,21 +270,48 @@ local function delayed(data, delay)
   end
 end
 
-
-local function check_entity(entity_name)
-    if name_lookup[entity_name] ~= nil then return name_lookup[entity_name] end
-    if prototypes.entity[qname.."-"..entity_name] then
-      name_lookup[entity_name] = entity_name
-    else
-      local a, b = string.match(entity_name, "^([^%-]+)%-(.*)$")
-      if a and b and qualities[a] and prototypes.entity[b] then
-        -- quality entity was placed
-        name_lookup[entity_name] = b
-      else
-        name_lookup[entity_name] = false
+local function checkCursorStack(event)
+  -- cursor management
+  --for _,p in pairs(game.players) do
+  local p = game.players[event.player_index]
+  local bp = p.cursor_stack
+  if bp and bp.valid_for_read then
+    if bp.is_blueprint and bp.is_blueprint_setup() then
+      if bp.get_blueprint_entity_count() > 10 then return end -- TODO: should there be a limit?
+      local bpe = bp.get_blueprint_entities() or {} -- BPs can contain tiles only
+      local changed = false
+      for i,e in pairs(bpe) do
+        if e.quality and e.quality ~= "normal" then
+          local base = check_entity(e.name)
+          if base then
+            e.name = e.quality.."-"..base
+            changed = true
+          end
+        end
+      end
+      if changed then
+        bp.set_blueprint_entities(bpe)
       end
     end
-    return name_lookup[entity_name]
+  end
+end
+
+local function changeCursorQuality(pid, direction)
+  local p = game.players[pid]
+  local bp = p.cursor_stack
+  if bp and bp.valid_for_read then
+    if bp.is_blueprint and bp.is_blueprint_setup() then
+      local bpe = bp.get_blueprint_entities()
+      for i,e in pairs(bpe) do
+        e.quality = qualityLinks[e.quality or "normal"][direction]
+        local basename = check_entity(e.name)
+        if basename then
+          e.name = (e.quality == "normal" and "" or e.quality.."-")..basename
+        end
+      end
+      bp.set_blueprint_entities(bpe)
+    end
+  end
 end
 
 on_built = function(data, now)
@@ -351,6 +391,24 @@ end
 
 -- todo: implement logic to optionally replace all existing quality buildings that are not affected yet
 
+local function setupQualities()
+  qualities = {}
+  qualityLinks = {}
+  for qn, qual in pairs(prototypes.quality) do
+    qualities[qn] = qual
+    local nqn = qual.next and qual.next.name
+    if nqn then
+      if not qualityLinks[qn] then qualityLinks[qn]={} end
+      if not qualityLinks[nqn] then qualityLinks[nqn]={} end
+      qualityLinks[qn][1]=nqn
+      qualityLinks[nqn][-1]=qn
+    end
+    if not qname and qn ~= "normal" then
+      qname = qn
+    end
+  end
+end
+
 script.on_event(defines.events.on_built_entity, on_built)
 script.on_event(defines.events.on_robot_built_entity, on_built)
 script.on_event(defines.events.on_space_platform_built_entity, on_built)
@@ -367,29 +425,26 @@ end)
 script.on_init(function()
     storage.name_lookup = {}
     name_lookup = storage.name_lookup
-    qualities = {}
-    for qn, q in pairs(prototypes.quality) do
-      qualities[qn] = q
-      if not qname and qn ~= "normal" then
-        qname = qn
-      end
-    end
+    setupQualities()
 end)
 script.on_load(function()
     name_lookup = storage.name_lookup
-    qualities = {}
-    for qn, q in pairs(prototypes.quality) do
-      qualities[qn] = q
-      if not qname and qn ~= "normal" then
-        qname = qn
-      end
+    setupQualities()
+    if storage.ticking then
+      script.on_nth_tick(10, on_tick)
     end
 end)
 
 script.on_configuration_changed(function()
     storage.name_lookup = {}
     name_lookup = storage.name_lookup
+    setupQualities()
 end)
+
+script.on_event("on_player_cursor_stack_changed",checkCursorStack)
+
+script.on_event("mqs-qual-up",function(event) changeCursorQuality(event.player_index, 1) end)
+script.on_event("mqs-qual-down",function(event) changeCursorQuality(event.player_index, -1) end)
 
 -- TODO
 -- - add command that allows category-based replacement of entities with their correct qualitized version or their base version (for install/uninstall situations)
