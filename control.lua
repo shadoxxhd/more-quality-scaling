@@ -7,8 +7,8 @@ local lock = false
 
 -- 1s delay seems to work well
 local delayedPlacement = {
-  ["transport-belt"] = 60,
-  ["underground-belt"] = 60
+  --["transport-belt"] = 60,
+  --["underground-belt"] = 60
 }
 
 local TRAINS = {
@@ -304,48 +304,8 @@ on_built = function(data, now)
         filters = (entity.type == "loader" or entity.type == "loader-1x1") and entity.filters or nil, -- loader
     }
     if TRAINS[entity.type] then
-        -- mobile entities -> fast replace wont work
-        -- store relevant info (commented out: not relevant for newly placed entities)
-        local sched = nil
-        local manual = nil
-        if entity.train then
-            sched = entity.train.schedule
-            manual = entity.train.manual_mode
-        end
-        local inv = record_inventory(entity) -- possible blueprinted filters
-        local grid = record_grid(entity.grid)
-        --local fluid = entity.type == "fluid-wagon" and entity.get_fluid_contents() or nil
-        --local burner = nil
-        --if entity.burner and entity.burner.valid then
-        --    burner = {entity.burner.currently_burning, entity.burner.remaining_burning_fuel}
-        --end
-
-        --entity.destroy({raise_destroy=true})
-        --local ne = surface.create_entity(info)
-
         --entity.order_upgrade({force=entity.force,target={name=name,quality=entity.quality}}) -- necessary in 2.0
         local ne = entity.apply_upgrade({name=name,quality=entity.quality})
-
-        -- restore properties (commented out: not relevant for newly placed entities)
-        --if fluid then
-        --    for name, amount in pairs(fluid) do ne.insert_fluid({name=name,amount=amount}) end
-        --end
-        if ne and ne.valid then
-          --local surplus = restore_inventory(ne, inv)
-          --for _, entry in pairs(surplus or {}) do
-          --  entity.surface.spill_item_stack({position=info.position, stack=entry, drop_full_stack=true, enable_looted=true, force=info.force})
-          --end
-          --restore_grid(ne.grid, grid)
-          --if ne.burner and ne.burner.valid and ne.burner.fuel_categories[burner[1].fuel_category] then
-          --    ne.burner.currently_burning = burner[1]
-          --    ne.burner.remaining_burning_fuel = burner[2]
-          --end
-          --if ne.train and ne.train.manual_mode ~= nil then
-          --    ne.train.schedule = sched
-          --    ne.train.manual_mode = manual or false
-          --end
-        end
-
     elseif entity.type == "construction-robot" or entity.type == "logistic-robot" then
       -- mobile entities without configuration
       entity.destroy({raise_destroy=true})
@@ -364,8 +324,12 @@ on_built = function(data, now)
       end
     else
       -- fast-replace
+      local res = entity.apply_upgrade({name=name,quality=entity.quality})
+
       --entity.destroy()
-      local res = surface.create_entity(info)
+      if not res then
+        res = surface.create_entity(info)
+      end
       --if not res then
       --  -- assume underground belt
       --  print("couldn't fast replace")
