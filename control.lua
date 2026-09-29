@@ -3,6 +3,8 @@ local qname = nil
 
 local qualities = nil
 
+local lock = false
+
 -- 1s delay seems to work well
 local delayedPlacement = {
   ["transport-belt"] = 60,
@@ -275,14 +277,16 @@ end
 on_built = function(data, now)
     local entity = data.entity
     --storage.last = entity -- debug
-    if not entity.valid then return end
-    --if entity.quality.level == 0 then return end
-    --if not check_entity(entity.name, entity.quality.name) then return end
+    if not entity.valid or lock then return end
     local base = check_entity(entity.name)
     if not base then return end
 
     local name = (entity.quality.level == 0 and "" or entity.quality.name .. "-") .. base
     if name == entity.name then return end
+
+    -- prevent unnecessary processing for subsequently raised events
+    lock = true
+
     local surface = entity.surface
     local info = {
         name = name,
@@ -297,8 +301,7 @@ on_built = function(data, now)
         raise_built = true,
         spill = false,
         type = (entity.type == "loader" or entity.type == "loader-1x1") and entity.loader_type or entity.type == "underground-belt" and entity.belt_to_ground_type or nil, -- underground belt or loader
-        --filters = (entity.type == "loader" or entity.type == "loader-1x1") and entity.filters or nil, -- loader
-
+        filters = (entity.type == "loader" or entity.type == "loader-1x1") and entity.filters or nil, -- loader
     }
     if TRAINS[entity.type] then
         -- mobile entities -> fast replace wont work
@@ -317,25 +320,32 @@ on_built = function(data, now)
         --    burner = {entity.burner.currently_burning, entity.burner.remaining_burning_fuel}
         --end
 
-        entity.destroy({raise_destroy=true})
-        local ne = surface.create_entity(info)
+        --entity.destroy({raise_destroy=true})
+        --local ne = surface.create_entity(info)
+
+        --entity.order_upgrade({force=entity.force,target={name=name,quality=entity.quality}}) -- necessary in 2.0
+        local ne = entity.apply_upgrade({name=name,quality=entity.quality})
+
         -- restore properties (commented out: not relevant for newly placed entities)
         --if fluid then
         --    for name, amount in pairs(fluid) do ne.insert_fluid({name=name,amount=amount}) end
         --end
-        local surplus = restore_inventory(ne, inv)
-        for _, entry in pairs(surplus or {}) do
-          entity.surface.spill_item_stack({position=info.position, stack=entry, drop_full_stack=true, enable_looted=true, force=info.force})
+        if ne and ne.valid then
+          --local surplus = restore_inventory(ne, inv)
+          --for _, entry in pairs(surplus or {}) do
+          --  entity.surface.spill_item_stack({position=info.position, stack=entry, drop_full_stack=true, enable_looted=true, force=info.force})
+          --end
+          --restore_grid(ne.grid, grid)
+          --if ne.burner and ne.burner.valid and ne.burner.fuel_categories[burner[1].fuel_category] then
+          --    ne.burner.currently_burning = burner[1]
+          --    ne.burner.remaining_burning_fuel = burner[2]
+          --end
+          --if ne.train and ne.train.manual_mode ~= nil then
+          --    ne.train.schedule = sched
+          --    ne.train.manual_mode = manual or false
+          --end
         end
-        restore_grid(ne.grid, grid)
-        --if ne.burner and ne.burner.valid and ne.burner.fuel_categories[burner[1].fuel_category] then
-        --    ne.burner.currently_burning = burner[1]
-        --    ne.burner.remaining_burning_fuel = burner[2]
-        --end
-        if ne.train and ne.train.manual_mode ~= nil then
-            ne.train.schedule = sched
-            ne.train.manual_mode = manual or false
-        end
+
     elseif entity.type == "construction-robot" or entity.type == "logistic-robot" then
       -- mobile entities without configuration
       entity.destroy({raise_destroy=true})
@@ -369,6 +379,9 @@ on_built = function(data, now)
         -- this means fast replace didn't work -> need fix!
         entity.destroy({raise_destroy=true})
       end
+    end
+    if lock ~= 2 then
+      lock = false
     end
 end
 

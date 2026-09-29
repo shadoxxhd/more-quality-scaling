@@ -294,6 +294,9 @@ if wagonChanges == "full" then
             original.quality_affects_inventory_size = true -- show the quality UI for the item
             original.quality_affects_max_speed = true
 
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local wagon = table.deepcopy(original)
             defaultChanges(wagon, qname)
             if wagon.max_speed then
@@ -309,6 +312,9 @@ if wagonChanges == "full" then
             original.quality_affects_capacity = true
             original.quality_affects_max_speed = true
 
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local wagon = table.deepcopy(original)
             defaultChanges(wagon, qname)
             if wagon.max_speed then
@@ -324,6 +330,9 @@ if wagonChanges == "full" then
             original.quality_affects_inventory_size = true
             original.quality_affects_max_speed = true
 
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local wagon = table.deepcopy(original)
             defaultChanges(wagon, qname)
             if wagon.max_speed then
@@ -373,6 +382,9 @@ if settings.startup["mqs-locomotive-changes"].value == "old" then
         qp.locomotive_power_multiplier = 1 -- easier this way
         for name, original in pairs(getEntities("locomotive")) do
             original.quality_affects_max_speed = false
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local train = table.deepcopy(original)
             defaultChanges(train, qname)
     
@@ -414,6 +426,9 @@ elseif settings.startup["mqs-locomotive-changes"].value == "hybrid" then
         qp.rolling_stock_max_speed_multiplier = (1 + (qvalue-1) * speed_magnitude)
         qp.locomotive_power_multiplier = qvalue -- 30% per level instead of 20%
         for name, original in pairs(getEntities("locomotive")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             original.quality_affects_max_speed = true
             local train = table.deepcopy(original)
             defaultChanges(train, qname)
