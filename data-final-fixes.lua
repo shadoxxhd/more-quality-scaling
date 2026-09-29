@@ -459,6 +459,9 @@ if settings.startup["mqs-rocket-changes"].value then
     local new = {}
     for qname, qvalue in pairs(qualities) do
         for name, original in pairs(getEntities("rocket-silo")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local silo = table.deepcopy(original)
             defaultChanges(silo, qname)
 
@@ -510,6 +513,9 @@ if settings.startup["mqs-roboport-changes"].value ~= "none" then
         local new = {}
         for qname, qvalue in pairs(qualities) do
             for name, original in pairs(getEntities("roboport")) do
+                if not original.fast_replaceable_group then
+                    original.fast_replaceable_group = "mqs-"..original.name
+                end
                 local entity = table.deepcopy(original)
                 defaultChanges(entity, qname)
 
@@ -536,9 +542,9 @@ if settings.startup["mqs-mining-drill-changes"].value ~= "none" then
     -- TODO: perhaps change radius to use quality_affects_mining_radius/QualityPrototype::mining_drill_mining_radius_bonus? would result in different range scaling (offset instead of scalar)...
     local new = {}
     for name, original in pairs(getEntities("mining-drill")) do
-        --if not original.fast_replaceable_group then
-        --    original.fast_replaceable_group = "mqs-"..original.name
-        --end
+        if not original.fast_replaceable_group then
+            original.fast_replaceable_group = "mqs-"..original.name
+        end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
@@ -567,6 +573,9 @@ end
 if settings.startup["mqs-agritower-changes"].value ~= "none" then
     local new = {}
     for name, original in pairs(getEntities("agricultural-tower")) do
+        if not original.fast_replaceable_group then
+            original.fast_replaceable_group = "mqs-"..original.name
+        end
         for qname, qvalue in pairs(qualities) do
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
@@ -612,6 +621,9 @@ if settings.startup["mqs-heat-changes"].value ~= "none" or settings.startup["mqs
     local new = {}
     for qname, qvalue in pairs(qualities) do
         for name, original in pairs(getEntities("heat-pipe")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
@@ -628,6 +640,9 @@ if settings.startup["mqs-heat-changes"].value ~= "none" or settings.startup["mqs
             table.insert(new, entity)
         end
         for name, original in pairs(getEntities("reactor")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local entity = table.deepcopy(original)
             defaultChanges(entity, qname)
 
@@ -645,6 +660,9 @@ if settings.startup["mqs-heat-changes"].value ~= "none" or settings.startup["mqs
         end
         for name, original in pairs(getEntities("boiler")) do
             if original.energy_source.type == "heat" then
+                if not original.fast_replaceable_group then
+                    original.fast_replaceable_group = "mqs-"..original.name
+                end
                 local entity = table.deepcopy(original)
                 defaultChanges(entity, qname)
 
@@ -815,6 +833,9 @@ if settings.startup["mqs-belt-changes"].value then
     for _, cat in pairs(categories) do
         for qname, qvalue in pairs(qualities) do
             for name, original in pairs(getEntities(cat)) do
+                if not original.fast_replaceable_group then
+                    original.fast_replaceable_group = "mqs-"..original.name
+                end
                 local entity = table.deepcopy(original)
                 defaultChanges(entity, qname)
     
@@ -837,6 +858,9 @@ if settings.startup["mqs-belt-changes"].value or settings.startup["mqs-undergrou
     local new = {}
     for qname, qvalue in pairs(qualities) do
         for name, original in pairs(getEntities("underground-belt")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local ubelt = table.deepcopy(original)
 
             defaultChanges(ubelt, qname)
@@ -860,6 +884,9 @@ if settings.startup["mqs-underground-changes"].value or settings.startup["mqs-pi
     local new = {}
     for qname, qvalue in pairs(qualities) do
         for name, original in pairs(getEntities("pipe-to-ground")) do
+            if not original.fast_replaceable_group then
+                original.fast_replaceable_group = "mqs-"..original.name
+            end
             local entity = table.deepcopy(original)
 
             local changed = false
