@@ -825,6 +825,27 @@ if settings.startup["mqs-fluid-turret-changes"].value ~= "none" then
     if next(new) then data:extend(new) end
 end
 
+-- insert variants into tech effects
+local techs = {
+    ["physical-projectile-damage"]=7,
+    ["refined-flammables"]=7
+}
+
+for basename, maxlvl in pairs(techs) do
+    for i=1,maxlvl do
+        local t = data.raw.technology[basename.."-"..i]
+        if t and t.effects then
+            for _,e in pairs(t.effects) do
+                if e.type == "turret-attack" and modData[e.turret_id] then
+                    for _,c in pairs(modData[e.turret_id]) do
+                        table.insert(t.effects, {type="turret-attack",modifier=e.modifier,hidden=true,turret_id=c})
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- SECTION belts
 
 if settings.startup["mqs-belt-changes"].value then
