@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.7.4
+Date: 2026-11-30
+  Features:
+    - Blueprints in cursor are updated to use qualitised entities. This makes placing drills or connecting undergrounds easier, but might cause issues if those blueprints sholud be exportet to a game without MQS installed. To prevent this, use the per-player mod setting.
+    - The "change quality" hotkey (Ctrl+scroll by default) now also applies to blueprints, which makes it easier to weave quality underground belts (you can work with a single-entity blueprint/copy of the underground, instead of placing the item directly, which would only show normal-quality connections). Quality differences within the blueprint are always preserved (currently by preventing the quality change, but wrap-around (ie. changing "uncommon + legendary" to "rare + normal") might become an option in the future).
+    - New internal placement logic, which among other advantages should improve belt-dragging behavior
+  Bugfixes:
+    - Fixed quality projectile and flamethrower turrets not getting research bonuses when turret scaling is enabled
+    - Fixed crash when placing quality loaders
+---------------------------------------------------------------------------------------------------
 Version: 1.7.3
 Date: 2026-09-29
   Bugfixes:
