@@ -343,7 +343,6 @@ on_built = function(data, now)
         raise_built = true,
         spill = false,
         type = (entity.type == "loader" or entity.type == "loader-1x1") and entity.loader_type or entity.type == "underground-belt" and entity.belt_to_ground_type or nil, -- underground belt or loader
-        filters = (entity.type == "loader" or entity.type == "loader-1x1") and entity.filters or nil, -- loader
     }
     if TRAINS[entity.type] then
         --entity.order_upgrade({force=entity.force,target={name=name,quality=entity.quality}}) -- necessary in 2.0
