@@ -274,10 +274,11 @@ local function checkCursorStack(event)
   -- cursor management
   --for _,p in pairs(game.players) do
   local p = game.players[event.player_index]
+  if not settings.get_player_settings(p)["mqs-blueprint-adjustment"].value then return end
   local bp = p.cursor_stack
   if bp and bp.valid_for_read then
     if bp.is_blueprint and bp.is_blueprint_setup() then
-      if bp.get_blueprint_entity_count() > 10 then return end -- TODO: should there be a limit?
+      --if bp.get_blueprint_entity_count() > 10 then return end -- TODO: should there be a limit?
       local bpe = bp.get_blueprint_entities() or {} -- BPs can contain tiles only
       local changed = false
       for i,e in pairs(bpe) do
@@ -301,9 +302,10 @@ local function changeCursorQuality(pid, direction)
   local bp = p.cursor_stack
   if bp and bp.valid_for_read then
     if bp.is_blueprint and bp.is_blueprint_setup() then
-      local bpe = bp.get_blueprint_entities()
+      local bpe = bp.get_blueprint_entities() or {}
       for i,e in pairs(bpe) do
-        e.quality = qualityLinks[e.quality or "normal"][direction]
+        e.quality = qualityLinks[e.quality or "normal"][direction] -- abort if some entity would be changed to outside the available quality range (alternative: wrap around instead)
+        if not e.quality then return end
         local basename = check_entity(e.name)
         if basename then
           e.name = (e.quality == "normal" and "" or e.quality.."-")..basename

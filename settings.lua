@@ -195,5 +195,12 @@ data:extend({
 		setting_type = "startup",
 		default_value = true, -- for now - probably change to false when testing is done
 		order = "zc"
+	},
+	{
+		type = "bool-setting",
+		name = "mqs-blueprint-adjustment",
+		setting_type = "runtime-per-user",
+		default_value = true,
+		order = "a"
 	}
 })
