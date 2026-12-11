@@ -1,12 +1,17 @@
 -- default blacklist
-if (not data.raw["mod-data"]) or (not data.raw["mod-data"]["clone-blacklist"]) then
+local bl = data.raw["mod-data"] and data.raw["mod-data"]["clone-blacklist"] and data.raw["mod-data"]["clone-blacklist"].data
+if not bl then
     data:extend({{type="mod-data", name="clone-blacklist", data={}}})
+    bl = data.raw["mod-data"]["clone-blacklist"].data
 end
 
 -- agricultural roboport
-data.raw["mod-data"]["clone-blacklist"].data["agricultural-roboport"] = true
+bl["agricultural-roboport"] = true
 
 -- cargo-ships
 for _,name in pairs({"cargo_ship", "boat", "boat_engine", "oil_tanker", "cargo_ship_engine", "oil_rig"}) do
-    data.raw["mod-data"]["clone-blacklist"].data[name] = true
+    bl[name] = true
 end
+
+-- roboport-wagon-network
+bl["roboport-wagon"] = true
